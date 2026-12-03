@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.28](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.27...comfyui-touch-manager-v0.1.28) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency playwright to v1.65.1 ([#99](https://github.com/laurigates/comfyui-touch-manager/issues/99)) ([0ad6bd9](https://github.com/laurigates/comfyui-touch-manager/commit/0ad6bd989a38fb23b7e6b74084543ba60aad5654))
+
+
+### Miscellaneous
+
+* **deps:** update dependency virtualenv to v21.14.13 [security] ([#98](https://github.com/laurigates/comfyui-touch-manager/issues/98)) ([4cc4463](https://github.com/laurigates/comfyui-touch-manager/commit/4cc44637bb1548de4ddc4475ab2bb1a7f1fe1826))
+
 ## [0.1.27](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.26...comfyui-touch-manager-v0.1.27) (2026-11-26)
 
 

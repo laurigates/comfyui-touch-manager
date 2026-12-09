@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.28...comfyui-touch-manager-v0.1.29) (2026-12-09)
+
+
+### Miscellaneous
+
+* **claude:** reconcile Claude Code config with the repo baseline ([#103](https://github.com/laurigates/comfyui-touch-manager/issues/103)) ([091d49c](https://github.com/laurigates/comfyui-touch-manager/commit/091d49c76a933be5d5085fe1e16125402b4cebe9))
+
 ## [0.1.28](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.27...comfyui-touch-manager-v0.1.28) (2026-11-30)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.31](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.30...comfyui-touch-manager-v0.1.31) (2026-12-15)
+
+
+### Miscellaneous
+
+* **deps:** lock file maintenance ([#101](https://github.com/laurigates/comfyui-touch-manager/issues/101)) ([77401fe](https://github.com/laurigates/comfyui-touch-manager/commit/77401fe53f1ea68cee3240aa0fe7452749fa54b1))
+
 ## [0.1.30](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.29...comfyui-touch-manager-v0.1.30) (2026-12-15)
 
 

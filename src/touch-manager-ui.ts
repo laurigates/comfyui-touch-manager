@@ -30,6 +30,7 @@ import {
   type CoreInfo,
   type CoreUpdateResult,
   commitHref,
+  countByStatus,
   type DepsResult,
   deleteGateStatusText,
   deletePermitted,
@@ -44,6 +45,7 @@ import {
   formatRef,
   formatRegistryMeta,
   formatRemoteSwitchSummary,
+  formatUpdateAllSummary,
   formatUpdateStatus,
   formatUpdateSummary,
   hoistPacksWithUpdates,
@@ -52,8 +54,10 @@ import {
   iconForKind,
   installPermitted,
   type ManagerConfig,
+  matchesStatusFilter,
   mergeVersionEntries,
   partitionUpdateResults,
+  planUpdateAll,
   RECONNECT_POLL,
   type RegistryInstallResult,
   type RegistryNode,
@@ -64,6 +68,7 @@ import {
   reconnectExpired,
   repoHref,
   repoLabel,
+  type StatusFilter,
   treeHref,
   type UpdateCheckResult,
   type UpdateResult,
@@ -314,6 +319,11 @@ export const CSS = `
 .tm-row-head { display: flex; align-items: center; flex-wrap: wrap; }
 .tm-installed-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 2px; }
 .tm-installed-head .tm-sweep-label { margin-left: auto; }
+.tm-filter-chips { display: flex; gap: 6px; flex-wrap: wrap; flex-basis: 100%; }
+.tm-filter-chip { min-height: 44px; padding: 6px 14px; font-size: 14px; border-radius: 999px;
+  border: 1px solid var(--border-color, #444); background: transparent; color: inherit; cursor: pointer; }
+.tm-filter-chip[aria-pressed="true"] { background: var(--p-primary-color, #2b6cb0); color: #fff;
+  border-color: transparent; }
 .tm-row.tm-has-update { border-color: rgba(200,150,20,0.7); }
 .tm-update-status { display: flex; flex-direction: column; gap: 2px; }
 .tm-update-status .tm-update-available { color: #e2b23a; font-weight: 600; }
@@ -439,6 +449,8 @@ interface ManagerState {
   sweep: UpdatesSweep | null;
   /** Installed-list filter text (survives tab switches). */
   search: { installed: string };
+  /** Installed-list status slice (All / Updates / Disabled); survives tab switches. */
+  statusFilter: StatusFilter;
   /** Live map of pack name → its rendered row, for O(1) in-place patching. */
   rowByName: Map<string, HTMLElement>;
 }
@@ -469,6 +481,7 @@ export function openManager(): void {
     restartPending: false,
     sweep: null,
     search: { installed: "" },
+    statusFilter: "all",
     rowByName: new Map(),
   };
 
@@ -606,16 +619,27 @@ function renderInstalledList(state: ManagerState): void {
   // simply name-ordered; a finished sweep repaints via renderInstalledList,
   // which is when the reorder actually happens — never mid-stream, so rows do
   // not jump around under the user while checks are still arriving.
+  const hasUpdate = sweepHasUpdate(state);
   const ranked = hoistPacksWithUpdates(
-    filterPacks(query, state.installed),
-    (name) => state.sweep?.results.get(name)?.update_available === true,
+    filterPacks(query, state.installed).filter(({ pack }) =>
+      matchesStatusFilter(pack, state.statusFilter, hasUpdate),
+    ),
+    hasUpdate,
   );
   state.shell.setStatus(`${ranked.length}/${state.installed.length}`);
 
   state.rowByName = new Map();
   if (ranked.length === 0) {
     section.appendChild(
-      emptyState(state.installed.length === 0 ? "No packs found." : "No matches."),
+      emptyState(
+        state.installed.length === 0
+          ? "No packs found."
+          : state.statusFilter === "updates"
+            ? "No updates available."
+            : state.statusFilter === "disabled"
+              ? "No disabled packs."
+              : "No matches.",
+      ),
     );
     return;
   }
@@ -664,7 +688,22 @@ function installedHead(state: ManagerState): HTMLElement {
   const recheck = button("Re-check updates", "", () => void startUpdateSweep(state));
   recheck.disabled = sweeping;
   head.appendChild(recheck);
+  // Update all: only once the sweep has finished, so the count is the real one
+  // and the action never races checks that are still streaming in.
+  if (state.sweep?.complete) {
+    const { targets } = planUpdateAll(state.installed, sweepHasUpdate(state));
+    if (targets.length > 0) {
+      head.appendChild(
+        button(
+          `Update all (${targets.length})`,
+          "tm-btn-primary tm-update-all",
+          () => void doUpdateAll(state),
+        ),
+      );
+    }
+  }
   head.appendChild(el("div", "tm-row-meta tm-sweep-label", sweepLabel(state)));
+  head.appendChild(statusFilterChips(state));
   // Say once, where it is readable on a phone, why every row's Delete is dead.
   // Only after config has actually loaded — until then deletePermitted() is
   // false by default, and claiming the gate refuses would be a guess.
@@ -672,6 +711,39 @@ function installedHead(state: ManagerState): HTMLElement {
     head.appendChild(deleteGateNote());
   }
   return head;
+}
+
+/** Whether the cached sweep found an update for `name`. */
+function sweepHasUpdate(state: ManagerState): (name: string) => boolean {
+  return (name) => state.sweep?.results.get(name)?.update_available === true;
+}
+
+const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
+  all: "All",
+  updates: "Updates",
+  disabled: "Disabled",
+};
+
+function statusChipLabel(f: StatusFilter, n: number): string {
+  return `${STATUS_FILTER_LABELS[f]} (${n})`;
+}
+
+/** The All / Updates / Disabled toggle row under the Installed head. */
+function statusFilterChips(state: ManagerState): HTMLElement {
+  const row = el("div", "tm-filter-chips");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "Show");
+  const counts = countByStatus(state.installed, sweepHasUpdate(state));
+  for (const f of ["all", "updates", "disabled"] as const) {
+    const chip = button(statusChipLabel(f, counts[f]), "tm-filter-chip", () => {
+      state.statusFilter = f;
+      renderInstalledList(state);
+    });
+    chip.dataset.filter = f;
+    chip.setAttribute("aria-pressed", String(state.statusFilter === f));
+    row.appendChild(chip);
+  }
+  return row;
 }
 
 /** Short summary of the background sweep for the Installed-list header. */
@@ -703,6 +775,9 @@ function installedRow(state: ManagerState, pack: InstalledPack, matches: number[
   }
 
   const metaBits: string[] = [];
+  // A registry pack's "nightly", as ComfyUI-Manager installs it, is a git clone
+  // (.git/.cnr-id names the node): say so, or it reads as a hand-cloned repo.
+  if (pack.is_git && pack.registry_id) metaBits.push("registry nightly");
   if (pack.is_git) metaBits.push(formatRef(pack.ref));
   else if (pack.source === "registry") {
     metaBits.push(`registry pack${pack.installed_version ? ` v${pack.installed_version}` : ""}`);
@@ -949,6 +1024,58 @@ async function doUpdate(
       await attemptUpdate(state, name, { ...opts, force: true });
     }
   }
+}
+
+/**
+ * Update every enabled pack the sweep found behind, one at a time, after a
+ * single confirm. Never forces: a pack with local changes to tracked files is
+ * skipped (and named), and a blocked update is reported as failed rather than
+ * retried with a discard — both are for the per-row Update, where the user sees
+ * the prompt for that one pack.
+ */
+async function doUpdateAll(state: ManagerState): Promise<void> {
+  const { targets, skippedDirty } = planUpdateAll(state.installed, sweepHasUpdate(state));
+  if (targets.length === 0) return;
+  const ok = await confirmInShell(state.shell, {
+    title: "Update all packs?",
+    message:
+      `Update ${targets.length} pack${targets.length === 1 ? "" : "s"}: ${targets.join(", ")}.` +
+      (skippedDirty.length
+        ? ` Skipped — local changes, update them from their rows: ${skippedDirty.join(", ")}.`
+        : "") +
+      " A restart is required afterwards.",
+    confirmLabel: "Update all",
+    enterConfirms: true,
+  });
+  if (!ok) return;
+
+  const updated: string[] = [];
+  const failed: string[] = [];
+  state.shell.setBusy(true);
+  try {
+    for (const [i, name] of targets.entries()) {
+      state.shell.setStatus(`Updating ${i + 1}/${targets.length}: ${name}`);
+      try {
+        const result = await apiPost<UpdateResult>("update", { name });
+        removeFromUpdatesCache(state, name);
+        // A pip failure leaves the pack updated but not importable — count it.
+        if (formatDepsResult(result.deps)?.level === "warn") failed.push(`${name} (deps)`);
+        else updated.push(name);
+      } catch (e) {
+        failed.push(name);
+        console.warn(`[${EXT_NAME}] update all: ${name} failed`, e);
+      }
+    }
+  } finally {
+    state.shell.setBusy(false);
+  }
+  if (updated.length || failed.some((f) => f.endsWith(" (deps)"))) markRestartPending(state);
+  toast(
+    failed.length ? "warn" : "success",
+    "Update all",
+    formatUpdateAllSummary({ updated, failed, skippedDirty }),
+  );
+  await refreshInstalledList(state);
 }
 
 async function doDisable(state: ManagerState, name: string): Promise<void> {
@@ -1430,6 +1557,11 @@ function refreshSweepHead(state: ManagerState): void {
   if (label) label.textContent = sweepLabel(state);
   const recheck = body.querySelector<HTMLButtonElement>(".tm-installed-head .tm-btn");
   if (recheck) recheck.disabled = !!state.sweep && !state.sweep.complete;
+  const counts = countByStatus(state.installed, sweepHasUpdate(state));
+  for (const chip of body.querySelectorAll<HTMLButtonElement>(".tm-filter-chip")) {
+    const f = chip.dataset.filter as StatusFilter | undefined;
+    if (f) chip.textContent = statusChipLabel(f, counts[f]);
+  }
 }
 
 /** Patch a single pack's row from the latest sweep result, if it is rendered. */

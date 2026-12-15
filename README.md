@@ -49,7 +49,11 @@ list. Four tabs:
   **Update** works for both git-backed packs (fetch + fast-forward) and packs
   installed from the Comfy Registry (re-downloads the latest published version).
   Updating a pack with **local changes** prompts before touching it: cancel, or
-  **Force update** to discard the changes and proceed. Fuzzy search by name,
+  **Force update** to discard the changes and proceed. "Local changes" means
+  edits to tracked files only — untracked files such as the `__pycache__/`
+  ComfyUI writes on import are never touched by an update, so they no longer
+  trigger the prompt. A registry pack's *nightly*, which ComfyUI-Manager
+  installs as a git clone, is labelled **registry nightly** and updates by git. Fuzzy search by name,
   author, remote URL, **or description** — so "upscale" finds the packs that do
   upscaling even when none of them says so in its directory name. The list
   paints instantly; a background sweep then
@@ -57,7 +61,11 @@ list. Four tabs:
   version comparison — and fills its **available update** inline on the row.
   **Packs with an available update float to the top** once the sweep finishes.
   Results are cached, so updating one pack doesn't re-check everything; a
-  **Re-check updates** button reruns the sweep on demand.
+  **Re-check updates** button reruns the sweep on demand. **All / Updates /
+  Disabled** chips (with counts) narrow the list to the packs with an available
+  update or the disabled ones. **Update all** updates every pack with an
+  available update after one confirm; it never forces — a pack with local
+  changes is skipped and named, for a per-row Update.
 - **Forks** (from an Installed row) — switch a pack to a **different fork** of
   the same project without reinstalling it. The picker lists the repo it was
   forked from (upstream first) and the fork network's siblings by star count,

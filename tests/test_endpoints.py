@@ -1003,6 +1003,86 @@ def test_update_force_checks_out_ref_on_dirty_tree(tmp_path):
     assert pack._is_dirty(str(root / "pack")) is False
 
 
+def _pack_with_pycache(tmp_path):
+    """A clean clone plus the untracked ``__pycache__/`` ComfyUI leaves behind on
+    import. This is the shape of teacachehunyuanvideo as ComfyUI-Manager installs
+    a registry "nightly": a git clone of a repo with no .gitignore."""
+    root = tmp_path / "cn"
+    root.mkdir()
+    origin = tmp_path / "origin.git"
+    _init_bare(origin)
+    seed = tmp_path / "seed"
+    _init_seed(seed, origin)
+    _clone(origin, root / "pack")
+    (root / "pack" / "__pycache__").mkdir()
+    (root / "pack" / "__pycache__" / "nodes.cpython-312.pyc").write_bytes(b"\x00")
+    _set_roots(root)
+    return root, seed
+
+
+def test_untracked_files_are_not_local_changes(tmp_path):
+    # Force only discards TRACKED changes, so an untracked file is nothing an
+    # update could lose — reporting it as "local changes" is what prompted a
+    # forced reset on every pack whose repo does not ignore __pycache__.
+    root, _ = _pack_with_pycache(tmp_path)
+    assert pack._is_dirty(str(root / "pack")) is False
+    listed = {p["name"]: p for p in _get(pack.installed).json_body["packs"]}
+    assert listed["pack"]["dirty"] is False
+
+
+def test_tracked_edit_is_still_a_local_change(tmp_path):
+    # Two-sided control for the test above: the narrowing must not hide a real edit.
+    root, _ = _pack_with_pycache(tmp_path)
+    (root / "pack" / "README.md").write_text("edited\n")
+    assert pack._is_dirty(str(root / "pack")) is True
+
+
+def test_update_with_untracked_pycache_fast_forwards_without_force(tmp_path):
+    root, seed = _pack_with_pycache(tmp_path)
+    _advance(seed)
+    resp = _post(pack.update, name="pack")
+    assert resp.status == 200
+    assert resp.json_body["commits_applied"] == 1
+    assert (root / "pack" / "__pycache__" / "nodes.cpython-312.pyc").exists()
+
+
+def test_update_without_upstream_is_not_reported_as_local_changes(tmp_path):
+    # A detached HEAD has no @{u}: the merge fails, but not because of local
+    # changes, and forcing (reset --hard @{u}) would fail the same way. It must
+    # not come back as checkout_failed, which the UI answers with "discard
+    # your local changes?".
+    root = tmp_path / "cn"
+    root.mkdir()
+    origin = tmp_path / "origin.git"
+    _init_bare(origin)
+    seed = tmp_path / "seed"
+    _init_seed(seed, origin)
+    _clone(origin, root / "pack")
+    _git(root / "pack", "checkout", "--detach")
+    _set_roots(root)
+
+    resp = _post(pack.update, name="pack")
+    assert resp.status == 409
+    assert resp.json_body["code"] == "no_upstream"
+
+
+def test_manager_nightly_clone_reports_its_registry_id(tmp_path):
+    # ComfyUI-Manager installs a registry pack's "nightly" as a git clone into
+    # custom_nodes/<node_id> and records the id in .git/.cnr-id. It is a git
+    # pack (updated by fetch), but the row should say where it came from.
+    root, _ = _pack_with_pycache(tmp_path)
+    (root / "pack" / ".git" / ".cnr-id").write_text("teacachehunyuanvideo\n")
+    listed = {p["name"]: p for p in _get(pack.installed).json_body["packs"]}
+    assert listed["pack"]["source"] == "git"
+    assert listed["pack"]["registry_id"] == "teacachehunyuanvideo"
+
+
+def test_plain_git_pack_has_no_registry_id(tmp_path):
+    _root, _ = _pack_with_pycache(tmp_path)
+    listed = {p["name"]: p for p in _get(pack.installed).json_body["packs"]}
+    assert listed["pack"]["registry_id"] is None
+
+
 # ===========================================================================
 # POST /touch_manager/remote — switch a pack to a different fork
 # ===========================================================================

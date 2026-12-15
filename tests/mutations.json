@@ -205,6 +205,27 @@
       "before": "    headers: { \"Content-Type\": \"application/json\", \"X-Touch-Manager\": \"1\" },",
       "after": "    headers: { \"Content-Type\": \"application/json\" },",
       "expect": ["marker header"]
+    },
+    {
+      "label": "Update all forces dirty packs instead of skipping them",
+      "file": "src/manager-core.ts",
+      "before": "    (p.dirty ? skippedDirty : targets).push(p.name);",
+      "after": "    targets.push(p.name);",
+      "expect": ["skips a pack with local changes"]
+    },
+    {
+      "label": "Update all posts force:true",
+      "file": "src/touch-manager-ui.ts",
+      "before": "apiPost<UpdateResult>(\"update\", { name });",
+      "after": "apiPost<UpdateResult>(\"update\", { name, force: true });",
+      "expect": ["without force"]
+    },
+    {
+      "label": "status filter ignored — chips change nothing",
+      "file": "src/touch-manager-ui.ts",
+      "before": "      matchesStatusFilter(pack, state.statusFilter, hasUpdate),",
+      "after": "      matchesStatusFilter(pack, \"all\", hasUpdate),",
+      "expect": ["to packs with updates"]
     }
   ]
 }

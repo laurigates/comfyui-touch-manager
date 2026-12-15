@@ -954,3 +954,74 @@ export function hoistPacksWithUpdates<T extends { name: string }>(
   }
   return [...withUpdate, ...withoutUpdate];
 }
+
+// ---------------------------------------------------------------------------
+// Installed-list status filter + Update all
+// ---------------------------------------------------------------------------
+
+/** Which slice of the Installed list to show, on top of the text filter. */
+export type StatusFilter = "all" | "updates" | "disabled";
+
+type StatusFields = Pick<InstalledPack, "name" | "enabled" | "dirty">;
+
+/**
+ * Whether `pack` belongs in the `filter` slice. "updates" reads the sweep (via
+ * `hasUpdate`) and never admits a disabled pack — it is not swept and has no
+ * Update button, so listing it there would offer nothing to act on.
+ */
+export function matchesStatusFilter(
+  pack: Pick<StatusFields, "name" | "enabled">,
+  filter: StatusFilter,
+  hasUpdate: (name: string) => boolean,
+): boolean {
+  if (filter === "disabled") return !pack.enabled;
+  if (filter === "updates") return pack.enabled && hasUpdate(pack.name);
+  return true;
+}
+
+/** How many packs each filter would show — the chip labels' counts. */
+export function countByStatus(
+  packs: readonly Pick<StatusFields, "name" | "enabled">[],
+  hasUpdate: (name: string) => boolean,
+): Record<StatusFilter, number> {
+  const counts: Record<StatusFilter, number> = { all: 0, updates: 0, disabled: 0 };
+  for (const p of packs) {
+    for (const f of ["all", "updates", "disabled"] as const) {
+      if (matchesStatusFilter(p, f, hasUpdate)) counts[f] += 1;
+    }
+  }
+  return counts;
+}
+
+/**
+ * The packs "Update all" will touch. A pack with local changes to tracked files
+ * is SKIPPED, never forced: a bulk action must not discard edits the user did
+ * not see a prompt for. Those are reported so they can be updated one by one.
+ */
+export function planUpdateAll(
+  packs: readonly StatusFields[],
+  hasUpdate: (name: string) => boolean,
+): { targets: string[]; skippedDirty: string[] } {
+  const targets: string[] = [];
+  const skippedDirty: string[] = [];
+  for (const p of packs) {
+    if (!matchesStatusFilter(p, "updates", hasUpdate)) continue;
+    (p.dirty ? skippedDirty : targets).push(p.name);
+  }
+  return { targets, skippedDirty };
+}
+
+/** One-line outcome of an Update-all run, naming the packs that need attention. */
+export function formatUpdateAllSummary(r: {
+  updated: readonly string[];
+  failed: readonly string[];
+  skippedDirty: readonly string[];
+}): string {
+  const parts: string[] = [];
+  if (r.updated.length) parts.push(`${r.updated.length} updated`);
+  if (r.failed.length) parts.push(`${r.failed.length} failed: ${r.failed.join(", ")}`);
+  if (r.skippedDirty.length) {
+    parts.push(`${r.skippedDirty.length} skipped (local changes): ${r.skippedDirty.join(", ")}`);
+  }
+  return parts.join(" · ") || "Nothing to update";
+}

@@ -222,9 +222,36 @@ def _remote_url(cwd: str, remote: str = "origin") -> str | None:
 
 
 def _is_dirty(cwd: str) -> bool:
-    """True when the worktree has uncommitted changes (porcelain non-empty)."""
-    rc, out, _ = _git(["status", "--porcelain"], cwd)
+    """True when TRACKED files have uncommitted changes.
+
+    Untracked files are deliberately ignored: ``force`` never runs ``git clean``,
+    so nothing untracked is at stake in an update, and counting it flagged every
+    pack whose repo does not ignore the ``__pycache__/`` ComfyUI writes on import
+    (e.g. a ComfyUI-Manager registry "nightly" clone) as having local changes.
+    """
+    rc, out, _ = _git(["status", "--porcelain", "--untracked-files=no"], cwd)
     return bool(out.strip()) if rc == 0 else False
+
+
+def _has_upstream(cwd: str) -> bool:
+    """True when HEAD is a branch with an upstream tracking ref (``@{u}``)."""
+    rc, _, _ = _git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], cwd)
+    return rc == 0
+
+
+def _manager_cnr_id(cwd: str) -> str | None:
+    """The registry id ComfyUI-Manager records for a "nightly" git install.
+
+    Manager clones a registry pack's nightly into ``custom_nodes/<node_id>`` and
+    writes the id to ``.git/.cnr-id`` (``cnr_utils.generate_cnr_id``). None for
+    any other git pack.
+    """
+    try:
+        with open(os.path.join(cwd, ".git", ".cnr-id"), encoding="utf-8") as fh:
+            value = fh.read(256).strip()
+    except OSError:
+        return None
+    return value or None
 
 
 def _ahead_behind(cwd: str) -> tuple[int, int, str | None]:
@@ -1267,6 +1294,7 @@ def _describe_pack(
         remote_url = None
         dirty = False
     registry = None if is_git else _registry_source_meta(full)
+    cnr_id = _manager_cnr_id(full) if is_git else None
     description, description_source = _pack_description(full)
     nodes_info = (node_index or {}).get(os.path.normpath(full))
     return {
@@ -1280,7 +1308,7 @@ def _describe_pack(
         "enabled": enabled,
         "author": _pack_author(full, remote_url),
         "source": "git" if is_git else ("registry" if registry else "unknown"),
-        "registry_id": registry["id"] if registry else None,
+        "registry_id": registry["id"] if registry else cnr_id,
         "installed_version": registry["version"] if registry else None,
         "description": description,
         # Which file the description came from ("pyproject" / "package.json" /
@@ -1512,6 +1540,16 @@ def _do_pack_update(
     rc, _, err = _git(["fetch", "--all", "--tags"], full, timeout=120)
     if rc != 0:
         return None, err.strip() or "fetch failed", "fetch_failed"
+
+    # Without a ref, the update follows @{u}. A detached HEAD (or a branch with
+    # no upstream) has none, and forcing would fail identically — so say so
+    # rather than return checkout_failed, which the UI reads as "local changes".
+    if not safe_ref and not _has_upstream(full):
+        return (
+            None,
+            "HEAD has no upstream branch to update from — pick a branch or tag in Versions",
+            "no_upstream",
+        )
 
     if safe_ref:
         args = ["checkout", "-f", safe_ref] if force else ["checkout", safe_ref]
@@ -2096,7 +2134,7 @@ async def update(request: web.Request) -> web.Response:
         force = bool(body.get("force"))
         result, err, code = await _run(_do_pack_update, full, safe_ref, force)
         if result is None:
-            return _err(err, code, 500)
+            return _err(err, code, 409 if code == "no_upstream" else 500)
         # Only reinstall when the update actually touched a dependency file — an
         # unrelated update should not pay for a full pip resolve.
         result["deps"] = await _run(_install_deps, full) if result["deps_changed"] else _no_deps()

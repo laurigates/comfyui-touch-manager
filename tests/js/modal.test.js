@@ -490,6 +490,117 @@ describe("openManager (jsdom modal smoke)", () => {
     expect(document.body.textContent).toContain("Restart ComfyUI to apply");
   });
 
+  // ----- status filter chips + Update all -----
+
+  const chip = (label) =>
+    [...document.querySelectorAll(".tm-filter-chip")].find((b) => b.textContent.startsWith(label));
+  const rowNames = () =>
+    [...document.querySelectorAll(".tm-row .tm-row-title")].map((t) => t.textContent.trim());
+
+  it("filters the Installed list to packs with updates, and to disabled packs", async () => {
+    seedTwoUpdates();
+    __responses["/touch_manager/installed"].packs.push(gitPack("pack-current"), {
+      ...gitPack("pack-off"),
+      enabled: false,
+    });
+    __responses["/touch_manager/updates/list"].packs.push({ name: "pack-current" });
+    __responses["/touch_manager/updates/check?name=pack-current"] = {
+      ok: true,
+      name: "pack-current",
+      update_available: false,
+      behind: 0,
+      ahead: 0,
+      error: null,
+      incoming: [],
+    };
+    await openInstalledAndSweep();
+    expect(rowNames()).toHaveLength(4);
+
+    expect(chip("Updates").textContent).toBe("Updates (2)");
+    chip("Updates").click();
+    await flush();
+    expect(rowNames().sort()).toEqual(["pack-alpha", "pack-beta"]);
+    expect(chip("Updates").getAttribute("aria-pressed")).toBe("true");
+
+    chip("Disabled").click();
+    await flush();
+    expect(rowNames().map((n) => n.split(" ")[0])).toEqual(["pack-off"]);
+
+    chip("All").click();
+    await flush();
+    expect(rowNames()).toHaveLength(4);
+  });
+
+  it("Update all confirms once, then updates every pack with an update — without force", async () => {
+    seedTwoUpdates();
+    __responses["/touch_manager/update"] = {
+      ok: true,
+      name: "x",
+      commits_applied: 1,
+      commit_log: [],
+      changed_files: 1,
+      deps_changed: false,
+      truncated: false,
+    };
+    await openInstalledAndSweep();
+
+    const all = [...document.querySelectorAll("button")].find((b) =>
+      b.textContent.startsWith("Update all"),
+    );
+    expect(all.textContent).toBe("Update all (2)");
+    all.click();
+    await flush();
+    const overlay = document.querySelector(".cmp-ov-backdrop");
+    expect(overlay).toBeTruthy();
+    expect(__fetchCalls.some((u) => u.endsWith("/touch_manager/update"))).toBe(false);
+
+    overlay.querySelector(".cmp-ov-primary").click();
+    for (let i = 0; i < 12; i++) await flush();
+
+    const posts = __fetchBodies.filter((c) => c.url.endsWith("/touch_manager/update"));
+    expect(posts.map((c) => c.body.name).sort()).toEqual(["pack-alpha", "pack-beta"]);
+    expect(posts.every((c) => !c.body.force)).toBe(true);
+    expect(document.querySelectorAll(".tm-has-update").length).toBe(0);
+    expect(document.body.textContent).toContain("Restart ComfyUI to apply");
+  });
+
+  it("Update all skips a pack with local changes instead of forcing it", async () => {
+    seedTwoUpdates();
+    __responses["/touch_manager/installed"].packs[1].dirty = true; // pack-beta
+    __responses["/touch_manager/update"] = {
+      ok: true,
+      name: "x",
+      commits_applied: 1,
+      commit_log: [],
+      changed_files: 1,
+      deps_changed: false,
+      truncated: false,
+    };
+    await openInstalledAndSweep();
+    [...document.querySelectorAll("button")]
+      .find((b) => b.textContent.startsWith("Update all"))
+      .click();
+    await flush();
+    const overlay = document.querySelector(".cmp-ov-backdrop");
+    expect(overlay.textContent).toContain("pack-beta");
+    overlay.querySelector(".cmp-ov-primary").click();
+    for (let i = 0; i < 12; i++) await flush();
+
+    const posts = __fetchBodies.filter((c) => c.url.endsWith("/touch_manager/update"));
+    expect(posts.map((c) => c.body.name)).toEqual(["pack-alpha"]);
+  });
+
+  it("labels a ComfyUI-Manager registry nightly clone as such", async () => {
+    __responses["/touch_manager/installed"] = {
+      ok: true,
+      packs: [{ ...gitPack("teacachehunyuanvideo"), registry_id: "teacachehunyuanvideo" }],
+    };
+    __responses["/touch_manager/updates/list"] = { ok: true, packs: [] };
+    openManager();
+    for (let i = 0; i < 6; i++) await flush();
+    expect(document.querySelector(".tm-row").textContent).toContain("registry nightly");
+  });
+
   // ----- hoist packs with updates to the top -----
 
   it("hoists packs with an available update above the rest once the sweep finishes", async () => {

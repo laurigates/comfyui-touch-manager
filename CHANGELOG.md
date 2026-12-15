@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.30](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.29...comfyui-touch-manager-v0.1.30) (2026-12-15)
+
+
+### Features
+
+* update all, status filters, and no false "local changes" prompt ([#108](https://github.com/laurigates/comfyui-touch-manager/issues/108)) ([87aa994](https://github.com/laurigates/comfyui-touch-manager/commit/87aa9946d5f1086691442d044c4b1075d634cd26))
+
+
+### Bug Fixes
+
+* **deps:** pin dependencies ([#85](https://github.com/laurigates/comfyui-touch-manager/issues/85)) ([cf03c3d](https://github.com/laurigates/comfyui-touch-manager/commit/cf03c3db0e3915948eb859f268ce346026eae512))
+* **deps:** update dependency playwright to v1.65.2 ([#102](https://github.com/laurigates/comfyui-touch-manager/issues/102)) ([5e82c8a](https://github.com/laurigates/comfyui-touch-manager/commit/5e82c8a77bc92bc3e9041f6daf989b9650fed327))
+
+
+### Miscellaneous
+
+* **claude:** reconcile Claude Code config with the repo baseline ([#106](https://github.com/laurigates/comfyui-touch-manager/issues/106)) ([fe9ebaa](https://github.com/laurigates/comfyui-touch-manager/commit/fe9ebaa2fe2519b6f79453b794cb810c81e25312))
+* **deps:** update all non-major dependencies ([#90](https://github.com/laurigates/comfyui-touch-manager/issues/90)) ([72e525d](https://github.com/laurigates/comfyui-touch-manager/commit/72e525d2f48909e3ed272452717f66521c1c0e04))
+
 ## [0.1.29](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.28...comfyui-touch-manager-v0.1.29) (2026-12-09)
 
 

@@ -9,7 +9,7 @@
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
-        "@comfyorg/comfyui-frontend-types": "1.62.1",
+        "@comfyorg/comfyui-frontend-types": "1.62.3",
         "jsdom": "29.1.1",
         "knip": "6.56.0",
         "typescript": "5.9.3",
@@ -60,7 +60,7 @@
 
     "@comfyorg/comfyui-desktop-bridge-types": ["@comfyorg/comfyui-desktop-bridge-types@0.5.0", "", {}, "sha512-IlLhbbNaDwTw1JjE+7Z2OlejrE4zcfzORJdaF3mtkzSjCFdK+j8Nuf9XYX78S3vz+uqmxXtn35gDR4amHv7shw=="],
 
-    "@comfyorg/comfyui-frontend-types": ["@comfyorg/comfyui-frontend-types@1.62.1", "", { "dependencies": { "@comfyorg/comfyui-desktop-bridge-types": "0.5.0" }, "peerDependencies": { "vue": "^3.5.44", "zod": "^4.6.7" } }, "sha512-PV/ePovQCzzHlAW1DmGAjwtrQpzqCJ1fCbDmU7I3DPcnHzf7/oOVnej0kuU4yZYRWboz+M+sfiV7ByPDfzEEUg=="],
+    "@comfyorg/comfyui-frontend-types": ["@comfyorg/comfyui-frontend-types@1.62.3", "", { "dependencies": { "@comfyorg/comfyui-desktop-bridge-types": "0.5.0" }, "peerDependencies": { "vue": "^3.5.44", "zod": "^4.6.7" } }, "sha512-kwRFhpGHukrcuiiJZmDVnMf4eaF2wbbB90Cwxo6CE3IEKyoAxG4jbXbPyyUz+REjaIFXyjQNpHiIpJ50Ok9L5Q=="],
 
     "@csstools/color-helpers": ["@csstools/color-helpers@6.1.3", "", {}, "sha512-c6CpX5G1pvuOKTXiRFJ54Lzc8zQrZ3qUjp44QC5DJNt1OmA1vmfUxOMCcKdDqsvffVDG0/MHnY63J+Mn0nmdUg=="],
 

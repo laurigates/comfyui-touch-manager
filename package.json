@@ -16,9 +16,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@comfyorg/comfyui-frontend-types": "1.62.1",
+    "@comfyorg/comfyui-frontend-types": "1.62.3",
     "jsdom": "29.1.1",
-    "knip": "6.56.0",
+    "knip": "6.56.2",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

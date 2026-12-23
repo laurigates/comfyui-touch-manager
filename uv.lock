@@ -50,7 +50,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "comfyui-frontend-package", specifier = "==1.45.19" }]
+requires-dist = [{ name = "comfyui-frontend-package", specifier = ">=1.40.0" }]
 
 [package.metadata.requires-dev]
 dev = [

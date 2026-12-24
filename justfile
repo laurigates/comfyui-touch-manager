@@ -55,14 +55,14 @@ typecheck:
 lint:
     uv run ruff check .
     uv run ruff format --check .
-    bunx @biomejs/biome@2.4.15 check
+    bunx biome check
 
 # Auto-format Python + TS/JSON.
 [group: "quality"]
 format:
     uv run ruff format .
     uv run ruff check --fix .
-    bunx @biomejs/biome@2.4.15 check --write
+    bunx biome check --write
 
 # Run the full test suite (pytest + Vitest).
 [group: "quality"]

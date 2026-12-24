@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.34](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.33...comfyui-touch-manager-v0.1.34) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** restore the comfyui-frontend-package lower bound ([9af12d8](https://github.com/laurigates/comfyui-touch-manager/commit/9af12d8196062c4b0729b851d829f343fdd663fb)), closes [#111](https://github.com/laurigates/comfyui-touch-manager/issues/111)
+
 ## [0.1.33](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.32...comfyui-touch-manager-v0.1.33) (2026-12-23)
 
 

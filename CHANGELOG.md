@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.32...comfyui-touch-manager-v0.1.33) (2026-12-23)
+
+
+### Miscellaneous
+
+* **deps:** update dependency filelock to v4.3.0 [security] ([#114](https://github.com/laurigates/comfyui-touch-manager/issues/114)) ([1b9f5b3](https://github.com/laurigates/comfyui-touch-manager/commit/1b9f5b34ce7c3f00bf4d98048ef1301314867197))
+
 ## [0.1.32](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.31...comfyui-touch-manager-v0.1.32) (2026-12-18)
 
 

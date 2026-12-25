@@ -55,29 +55,34 @@ typecheck:
 lint:
     uv run ruff check .
     uv run ruff format --check .
-    bunx biome check
+    bunx --no-install biome check
 
 # Auto-format Python + TS/JSON.
 [group: "quality"]
 format:
     uv run ruff format .
     uv run ruff check --fix .
-    bunx biome check --write
+    bunx --no-install biome check --write
 
 # Run the full test suite (pytest + Vitest).
 [group: "quality"]
 test:
     uv run pytest -v
-    bun run test
+    bun run test:coverage
 
 # Vitest with the coverage thresholds from vitest.config.js, as CI runs it.
 [group: "quality"]
 coverage:
     bun run test:coverage
 
+# Dead code, unused exports and unused dependencies.
+[group: "quality"]
+knip:
+    bun run knip
+
 # Typecheck + build + lint + test in one shot — the local CI gate.
 [group: "quality"]
-check: typecheck build lint test
+check: typecheck build lint test knip
 
 ##########
 # Docs

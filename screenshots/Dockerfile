@@ -61,9 +61,10 @@ RUN pip install --index-url https://download.pytorch.org/whl/cpu \
 
 WORKDIR /opt/screenshots
 COPY screenshots/package.json /opt/screenshots/package.json
-# Chromium is pre-installed in the Playwright base image, so we only
-# need the npm dependency for the driver script itself.
-RUN npm install --omit=dev
+# The base image has the Chromium of its own Playwright version, and Renovate
+# can bump the npm package alone. `install` does nothing while the two match and
+# downloads the right browser when they do not.
+RUN npm install --omit=dev && npx --no-install playwright install chromium
 
 # The pack lives under custom_nodes/ with the canonical directory name.
 # This name is the served URL prefix (/extensions/comfyui-touch-manager/)

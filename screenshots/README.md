@@ -25,7 +25,7 @@ no node widget to tap, and the modal's data comes from the `/touch_manager/*`
 backend routes rather than a seeded model directory. So the driver differs from
 the widget-interceptor packs in two ways:
 
-1. `Dockerfile` builds on the official Playwright image (Node 22 + Chromium
+1. `Dockerfile` builds on the official Playwright image (Node + Chromium
    pre-installed), clones a pinned ComfyUI release, installs CPU-only torch +
    ComfyUI's requirements, then `bun install && bun run build` to compile the
    pack's frontend bundle (`web/dist/index.js`).
@@ -60,8 +60,7 @@ the widget-interceptor packs in two ways:
   rendered by the frontend bundle that ships with this release; `v0.22.0`
   ships `comfyui-frontend-package==1.43.18`, clearing the pack's `>=1.40`
   floor (the action-bar button / command registration surface).
-- **Playwright version** — pinned in BOTH `Dockerfile` (`FROM
-  mcr.microsoft.com/playwright:v1.49.1-noble`) and `package.json`. Keep them
+- **Playwright version** — pinned in BOTH `Dockerfile` (the `FROM mcr.microsoft.com/playwright` tag) and `package.json`. Keep them
   in lockstep: the base-image tag pins the Chromium revision (the largest
   source of cross-host font-rendering drift) and the npm dep is the driver
   API. Bump both together.

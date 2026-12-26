@@ -157,7 +157,6 @@
       "after": "  if (path.length < 2 || path.some((s) => s === \"\")) return \"\";"
     },
     {
-      "label": "CONTROL \u2014 comment text only; MUST be MISSED, or this harness is lying",
       "label": "gate note drops back to muted meta text (reads as chrome again)",
       "file": "src/touch-manager-ui.ts",
       "before": "  const note = el(\"div\", \"tm-note tm-note-warn tm-gate-note\");",

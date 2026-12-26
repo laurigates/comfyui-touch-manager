@@ -60,7 +60,7 @@ export interface InstalledPack {
 }
 
 /** Which file a pack's description was read from ("" when none resolved). */
-export type DescriptionSource = "pyproject" | "package.json" | "readme" | "";
+type DescriptionSource = "pyproject" | "package.json" | "readme" | "";
 
 /** One row of GET /touch_manager/updates. */
 export interface UpdateInfo {
@@ -630,7 +630,7 @@ export function formatReconnectStatus(
  * Hosts the backend accepts for /install. Keep in lockstep with
  * touch_manager.py: github.com / gitlab.com only.
  */
-export const ALLOWED_INSTALL_HOSTS: ReadonlySet<string> = new Set(["github.com", "gitlab.com"]);
+const ALLOWED_INSTALL_HOSTS: ReadonlySet<string> = new Set(["github.com", "gitlab.com"]);
 
 interface UrlValidationOk {
   ok: true;

@@ -11,7 +11,9 @@ node_modules/
 coverage/
 
 # Editor
-.vscode/
+**/.vscode/*
+!/.vscode/settings.json
+!/.vscode/extensions.json
 .idea/
 *.swp
 *.swo
@@ -23,3 +25,9 @@ Thumbs.db
 # Local notes / scratch
 TODO.local.md
 NOTES.local.md
+
+# Claude Code runtime state (managed by /configure:gitignore)
+.claude/worktrees/
+/worktrees/
+.claude/scheduled_tasks.lock
+.claude/settings.local.json

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.36](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.35...comfyui-touch-manager-v0.1.36) (2026-12-26)
+
+
+### Miscellaneous
+
+* adopt the shared tooling standard ([#122](https://github.com/laurigates/comfyui-touch-manager/issues/122)) ([87c13da](https://github.com/laurigates/comfyui-touch-manager/commit/87c13da0c67cc453ac3a8533f1bc46340342a844))
+
 ## [0.1.35](https://github.com/laurigates/comfyui-touch-manager/compare/comfyui-touch-manager-v0.1.34...comfyui-touch-manager-v0.1.35) (2026-12-25)
 
 

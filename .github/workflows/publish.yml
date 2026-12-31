@@ -85,11 +85,11 @@ jobs:
             echo "::warning::registry changelog empty after transform; Updates left empty"
           fi
       - name: Publish Custom Node
-        # Pinned to the main SHA that supports `skip_checkout`. The `@v1` and
-        # tagged releases predate that input: they run an unconditional
-        # actions/checkout that wipes the git-ignored web/dist built above, so
-        # the registry tarball ships an EMPTY web/dist and the extension never
-        # loads.
+        # Pinned to the main SHA that supports `skip_checkout`. web/dist is now
+        # tracked (committed), so a checkout would restore it — but the `@v1` and
+        # tagged releases run an unconditional actions/checkout that would discard
+        # the freshly built workspace and ship whatever bundle is committed.
+        # skip_checkout reuses the just-built web/dist directly.
         uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main: skip_checkout support
         with:
           # PAT issued at https://registry.comfy.org/, stored as the

@@ -5,7 +5,7 @@
     "": {
       "name": "comfyui-touch-manager",
       "dependencies": {
-        "@laurigates/comfy-modal-kit": "0.14.0",
+        "@laurigates/comfy-modal-kit": "0.15.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
@@ -91,7 +91,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@laurigates/comfy-modal-kit": ["@laurigates/comfy-modal-kit@0.14.0", "", {}, "sha512-XWW7wZIvWreoWHJtWWwYkV4YjEo6j/vFXI4OqovaXzIarjj02FjGQw+N+HDGegpluALGrkuRXXxyh4aZM/mPlA=="],
+    "@laurigates/comfy-modal-kit": ["@laurigates/comfy-modal-kit@0.15.0", "", {}, "sha512-Ju4tQoftUacQHhyeahu3ABTUkav8Z5aZ30iPRrMwfNs+QloSQF8G3jyfatKlW54Bd0F0UuvVVM67yy1brnvyww=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

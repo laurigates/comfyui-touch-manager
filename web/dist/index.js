@@ -124,6 +124,16 @@ var VIDEO_EXTS = new Set([
   ".mpg",
   ".mpeg"
 ]);
+var AUDIO_EXTS = new Set([
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".oga",
+  ".opus",
+  ".flac",
+  ".m4a",
+  ".aac"
+]);
 function registerHubEntry(entry) {
   const list = getKit().hubEntries;
   const i = list.findIndex((e) => e.id === entry.id);
@@ -183,8 +193,8 @@ function unregisterModalChrome(el) {
 function isModalChrome(node) {
   if (!node)
     return false;
-  for (const el2 of getKit().modalChrome) {
-    if (el2.contains?.(node))
+  for (const el of getKit().modalChrome) {
+    if (el.contains?.(node))
       return true;
   }
   const el = node.nodeType === 1 ? node : node.parentElement;
@@ -1028,6 +1038,7 @@ function openTouchToolsHub() {
   controller.bodyEl.append(list);
   return controller;
 }
+var MEDIA_TAGS = new Set(["VIDEO", "AUDIO"]);
 function fuzzyScore(query, target) {
   if (!query)
     return { score: 0, matches: [] };

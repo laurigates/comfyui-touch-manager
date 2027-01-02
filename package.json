@@ -16,11 +16,11 @@
     "@laurigates/comfy-modal-kit": "0.14.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@comfyorg/comfyui-frontend-types": "1.62.1",
+    "@biomejs/biome": "2.6.12",
+    "@comfyorg/comfyui-frontend-types": "1.63.0",
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "29.1.1",
-    "knip": "6.56.0",
+    "knip": "6.59.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

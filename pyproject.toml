@@ -30,8 +30,8 @@ Issues = "https://github.com/laurigates/comfyui-touch-manager/issues"
 [dependency-groups]
 dev = [
     "ruff==0.15.19",
-    "pytest==9.1.1",
-    "pre-commit==4.6.0",
+    "pytest==9.2.0",
+    "pre-commit==4.7.0",
     "pathspec==1.1.1",
 ]
 
